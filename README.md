@@ -1,170 +1,148 @@
-# Transportation-Schedule
-This project presents a comprehensive Transportation Schedule Data Analysis performed using SQL and Power BI. The dashboard visualizes key performance insights across multiple bus operators, routes, stops, and travel times to support operational efficiency and decision-making.
+# Intercity Bus Transportation Schedule Analysis
 
-# Transportation Schedule Data Analysis Insight
+An exploratory SQL and Power BI project examining trip frequency, operator activity, route usage and bus-stop patterns across a sample intercity transportation schedule.
 
-This project analyzes transportation trip data to uncover insights into operator performance, trip frequency, route coverage, and scheduling patterns using **SQL** and **Power BI**.
+![Transportation schedule Power BI dashboard](Power%20Bi%20Picture%20%20and%20File/Power%20BI.png)
 
 ## Project Overview
 
-The goal of this project was to analyze a transportation schedule dataset containing information about bus trips, operators, routes, and departure times.
+Transportation operators need clear information about how trips are distributed across operators, routes and stops. This project uses a 200-record schedule dataset to explore those patterns and demonstrate how SQL queries can support an interactive Power BI report.
 
-Using **SQL** (MySQL) and **Power BI**, the analysis answers key business questions such as:
+The analysis focuses on descriptive operational questions. The dataset does not contain passenger counts, fares, vehicle capacity, service delays or verified journey durations, so the project does not claim to measure profitability, demand or punctuality.
 
-* Which operator handles the most trips?
-* What are the earliest and latest trip times?
-* Which routes are most common?
-* How do operators rank by performance metrics like number of trips or route coverage?
+## Business Questions
 
----
+- How many trips are recorded for each operator?
+- Which route labels have the highest trip frequency?
+- Which origin–destination pairs occur most often?
+- How are trips distributed across dates and bus stops?
+- What are the average departure clock times by operator?
+- How many distinct route labels does each operator serve?
 
-## Tools & Technologies
+## Tools and Technologies
 
-* **SQL (MySQL Workbench)** – For data querying and transformation.
-* **Power BI** – For visualization and dashboard creation.
-* **Excel/CSV** – For dataset preparation.
+- **MySQL** – querying, grouping, aggregation and ranking.
+- **Power BI** – dashboard development and visual exploration.
+- **CSV / Excel** – dataset storage and preparation.
 
----
+## Dataset Overview
 
-## 🗂️ SQL Analysis Tasks
+The supplied CSV contains **200 trip records** and the following fields:
 
-The SQL script (`Project.sql`) contains the following analytical queries:
+| Field | Description |
+|---|---|
+| `trip_id` | Unique trip identifier |
+| `route` | Route label |
+| `operator` | Bus operator |
+| `origin`, `destination` | Trip origin and destination |
+| `bus_stop` | Recorded stop or terminal |
+| `departure_time`, `arrival_time` | Scheduled clock times |
+| `trip_date` | Recorded trip date |
 
-1. **List all trips operated by MetroTrans**
+The records cover **1 June to 1 July 2024**. The dataset contains four operators, four route labels and six bus-stop/terminal labels.
 
-   ```sql
-   SELECT trip_id, origin, destination, departure_time, operator
-   FROM transportation_schedule
-   WHERE operator = 'MetroTrans';
-   ```
+## Findings from the Supplied Dataset
 
-2. **Find the number of trips per operator**
+The following figures were calculated directly from the CSV file:
 
-   ```sql
-   SELECT operator, COUNT(trip_id) AS Number_of_Trips
-   FROM transportation_schedule
-   GROUP BY operator;
-   ```
+| Measure | Finding |
+|---|---:|
+| Total trips | 200 |
+| Operators | 4 |
+| Route labels | 4 |
+| Bus-stop / terminal labels | 6 |
+| Highest-frequency route label | Route D — 57 trips |
+| Highest operator trip count | CityRide and QuickMove — 54 each |
+| MetroTrans trips | 45 |
+| Most frequent origin–destination pair | Port Harcourt → Kano — 16 trips |
 
-3. **Identify the most common route**
+### Operator trip distribution
 
-   ```sql
-   SELECT route, bus_stop, COUNT(*) AS common_route
-   FROM transportation_schedule
-   GROUP BY route, bus_stop
-   ORDER BY common_route DESC
-   LIMIT 1;
-   ```
+- CityRide: 54 trips
+- QuickMove: 54 trips
+- GreenLine: 47 trips
+- MetroTrans: 45 trips
 
-4. **Get trips from Abuja to Lagos**
+CityRide and QuickMove have the highest trip counts in this sample. This is a measure of recorded trip frequency only; it does not establish that either operator has better service quality or operational performance.
 
-   ```sql
-   SELECT trip_id, operator, origin, destination
-   FROM transportation_schedule
-   WHERE origin = 'Abuja' AND destination = 'Lagos';
-   ```
+### Route usage
 
-5. **Find earliest departure and latest arrival times per route**
+Route D has the highest recorded frequency, with 57 trips. Route B has 50, Route C has 48 and Route A has 45.
 
-   ```sql
-   SELECT route, MIN(departure_time) AS earliest_departure,
-          MAX(arrival_time) AS latest_arrival
-   FROM transportation_schedule
-   GROUP BY route;
-   ```
+### Origin–destination patterns
 
-6. **Count how many trips occurred on each date**
+Port Harcourt to Kano is the most frequently recorded origin–destination pair, appearing 16 times. This may be useful for further route-level scheduling review, but the dataset does not include passenger demand or seat occupancy.
 
-   ```sql
-   SELECT DATE(trip_date) AS trip_day, COUNT(*) AS trip_count
-   FROM transportation_schedule
-   GROUP BY trip_date
-   ORDER BY trip_count DESC;
-   ```
+## SQL Analysis
 
-7. **Average departure time per operator**
+The SQL script is available in [SQL Queries/Project.sql](SQL%20Queries/Project.sql). It includes queries for:
 
-   ```sql
-   SELECT operator,
-          SEC_TO_TIME(ROUND(AVG(TIME_TO_SEC(departure_time)))) AS avg_departure_time
-   FROM transportation_schedule
-   GROUP BY operator;
-   ```
+1. Inspecting the imported schedule table.
+2. Filtering trips by operator.
+3. Counting trips by operator.
+4. Comparing trip frequency by route.
+5. Identifying frequent origin–destination pairs.
+6. Filtering trips from Abuja to Lagos.
+7. Comparing earliest departure and latest arrival clock times by route.
+8. Counting trips by date.
+9. Calculating average departure clock time by operator.
+10. Ranking operators by trip count.
+11. Counting distinct route labels served by each operator.
+12. Comparing bus-stop and terminal usage.
 
-8. **Rank operators by number of trips**
+The queries use aggregation, filtering, sorting, distinct counts and the `RANK()` window function.
 
-   ```sql
-   SELECT operator, COUNT(*) AS number_of_trips,
-          RANK() OVER (ORDER BY COUNT(*) DESC) AS rnk
-   FROM transportation_schedule
-   GROUP BY operator;
-   ```
+## Power BI Dashboard
 
-9. **Identify trips with the same origin and destination**
+The Power BI report provides a visual view of the transportation schedule. The dashboard image above is the screenshot stored in this repository.
 
-   ```sql
-   SELECT trip_id, route, operator, origin, destination_2
-   FROM transportation_schedule
-   WHERE origin = destination_2;
-   ```
+- [View or download the Power BI report (.pbix)](Power%20Bi%20Picture%20%20and%20File/Transportation_sch.%20Power%20BI.pbix)
+- [View the dashboard screenshot](Power%20Bi%20Picture%20%20and%20File/Power%20BI.png)
 
-10. **Find operators with more than two unique routes**
+## Recommendations and Further Analysis
 
-    ```sql
-    SELECT operator, COUNT(DISTINCT(route)) AS unique_routes
-    FROM transportation_schedule
-    GROUP BY operator
-    HAVING COUNT(DISTINCT(route)) > 2;
-    ```
+Based on the descriptive results in the dataset:
 
----
+- **Review operator allocation:** CityRide and QuickMove have the highest trip counts. An operator-level review could assess whether schedules and resources are distributed appropriately.
+- **Review Route D frequency:** Route D records the most trips. Additional operational context would be needed before changing its schedule.
+- **Investigate frequently recorded corridors:** Port Harcourt–Kano appears most often in the sample. Passenger volumes and seat occupancy would help determine whether this reflects actual demand.
+- **Improve scheduling data:** Store full departure and arrival timestamps, including dates, to support reliable journey-duration and overnight-trip analysis.
+- **Add operational measures:** Passenger counts, cancellations, delays, fares, vehicle capacity and actual arrival times would enable deeper service-performance analysis.
 
-## Power BI Dashboard Insights
+## Data Limitations
 
-The Power BI dashboard visualizes results from the SQL queries, providing interactive insights such as:
+- The dataset contains 200 records and should be treated as a sample for analysis, not as a complete representation of a real transport network.
+- Departure and arrival fields contain clock times without a separate arrival date. Journey duration, overnight travel and punctuality cannot therefore be established reliably from these fields alone.
+- The dataset has no state or region field. The earlier SQL approach that added a `destination_2` column and assigned the same value to every row was removed because it did not support a valid same-state journey analysis.
+- Trip counts do not measure passenger demand, service quality, profitability or operator efficiency.
+- The CSV dates are written in M/D/YYYY format. When importing into MySQL, ensure `trip_date` is converted to a DATE column before running date-based queries. The SQL file includes a commented conversion example for a text-import scenario.
 
-* **Total Trips:** 200
-* **Operators Analyzed:** 4
-* **Unique Routes:** 16
-* **Top Operator by Trips:** MetroTrans
-* **Average Departure Time per Operator**
-* **Earliest & Latest Trips per Route**
-* **Trips by Bus Stop & Route**
-* **Operator Ranking (by Trip Count & Coverage)**
+## Project Files
 
----
+| File | Description |
+|---|---|
+| [Dataset](transportation_schedule.csv) | Source transportation schedule data |
+| [SQL analysis](SQL%20Queries/Project.sql) | MySQL analysis queries |
+| [Power BI report](Power%20Bi%20Picture%20%20and%20File/Transportation_sch.%20Power%20BI.pbix) | Editable Power BI report |
+| [Dashboard image](Power%20Bi%20Picture%20%20and%20File/Power%20BI.png) | Existing dashboard screenshot |
+| [PowerPoint presentation](Intercity%20Bus%20Transportation%20Schedule%20Analysis.pptx) | Project presentation |
+| [Project document](Transportation_Project.docx) | Supporting project document |
 
-## Recommendations
+## How to Reproduce the Analysis
 
-* **Optimize Scheduling:** Routes with late arrivals can be reviewed for time adjustments.
-* **Balance Operator Load:** MetroTrans operates the most trips — consider redistributing to maintain efficiency.
-* **Expand Coverage:** Operators with fewer unique routes (like CityRide) can explore underserved routes.
-* **Peak Time Analysis:** Further analysis can identify high-demand time slots for route optimization.
+1. Download the CSV dataset from this repository.
+2. Import it into MySQL Workbench as `transportation_schedule`.
+3. Confirm that the column names and data types match the SQL script. In particular, set `trip_date` to DATE and the time fields to TIME.
+4. Open and run the queries in [Project.sql](SQL%20Queries/Project.sql).
+5. Open the Power BI report to explore the dashboard.
 
----
+## Skills Demonstrated
 
-## Files Included
+SQL querying • Data aggregation • Data validation • Exploratory data analysis • Power BI reporting • Data visualization • Business interpretation
 
-| File           | Description                                          |
-| -------------- | ---------------------------------------------------- |
-| `Project.sql`  | SQL script containing all queries used for analysis. |
-| `Power BI.png` | Screenshot of the Power BI dashboard visualization.  |
-| `README.md`    | Documentation explaining the entire project.         |
+## Author
 
----
-
-## How to Use
-
-1. Import the dataset into **MySQL Workbench**.
-2. Run `Project.sql` to execute all analytical queries.
-3. Export results (if needed) to **Power BI**.
-4. Build or explore the dashboard to visualize insights.
-
----
-
-## 👨‍💻 Author
-
-**Nene Perpetual Okogo**
-📧okogonene11@gmail.com
-Data Analyst — Excel | SQL | Power BI | Python | Tableau
-📍 Abuja, Nigeria
+**Nene Perpetual Okogo**  
+Data Analyst | Analytics Trainer | Data Consultant  
+Abuja, Nigeria  
+[GitHub Profile](https://github.com/NeneTechie)
